@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, TrendingUp, AlertCircle, Lock, Eye, EyeOff } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -241,9 +242,20 @@ export default function LoginPage() {
         </div>
 
         {/* Rodapé Seguro e Discreto */}
-        <div className="flex items-center justify-center gap-1.5 text-center text-[11px] text-muted-light dark:text-muted-dark mt-6">
-          <Lock className="w-3 h-3 opacity-60 shrink-0" />
-          <span>Seus ativos e alertas são estritamente privados e confidenciais.</span>
+        <div className="space-y-3 mt-6 text-center text-xs text-muted-light dark:text-muted-dark">
+          <div className="flex items-center justify-center gap-1.5">
+            <Lock className="w-3 h-3 opacity-60 shrink-0" />
+            <span>Seus ativos e alertas são estritamente privados e confidenciais.</span>
+          </div>
+          <div className="flex items-center justify-center gap-3">
+            <Link href="/privacy" className="hover:underline hover:text-foreground-light dark:hover:text-foreground-dark transition">
+              Privacidade
+            </Link>
+            <span>&bull;</span>
+            <Link href="/terms" className="hover:underline hover:text-foreground-light dark:hover:text-foreground-dark transition">
+              Termos de Uso
+            </Link>
+          </div>
         </div>
       </div>
     </div>

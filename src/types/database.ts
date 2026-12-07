@@ -60,6 +60,7 @@ export interface Database {
         Row: {
           user_id: string;
           resend_api_key: string | null;
+          notifications_enabled: boolean;
           schedule_preset: string;
           created_at: string;
           updated_at: string;
@@ -67,6 +68,7 @@ export interface Database {
         Insert: {
           user_id: string;
           resend_api_key?: string | null;
+          notifications_enabled?: boolean;
           schedule_preset?: string;
           created_at?: string;
           updated_at?: string;
@@ -74,6 +76,7 @@ export interface Database {
         Update: {
           user_id?: string;
           resend_api_key?: string | null;
+          notifications_enabled?: boolean;
           schedule_preset?: string;
           created_at?: string;
           updated_at?: string;

@@ -163,10 +163,11 @@ export async function updateStockAlert(
   return { success: true, message: "Alerta atualizado com sucesso!" };
 }
 
-// Salvar configurações do usuário (chave pessoal do Resend e preset de horário)
+// Salvar configurações do usuário (notificações, chave pessoal do Resend e preset de horário)
 export async function saveUserSettings(
   apiKey: string,
-  schedulePreset: string
+  schedulePreset: string,
+  notificationsEnabled: boolean = true
 ): Promise<ActionResponse> {
   const supabase = createClient();
 
@@ -184,12 +185,16 @@ export async function saveUserSettings(
     ? schedulePreset
     : "open_and_close";
 
-  const { error } = await (supabase.from("user_settings") as any).upsert({
-    user_id: user.id,
-    resend_api_key: cleanKey || null,
-    schedule_preset: finalPreset,
-    updated_at: new Date().toISOString(),
-  });
+  const { error } = await (supabase.from("user_settings") as any).upsert(
+    {
+      user_id: user.id,
+      resend_api_key: cleanKey || null,
+      notifications_enabled: notificationsEnabled,
+      schedule_preset: finalPreset,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "user_id" }
+  );
 
   if (error) {
     console.error("Erro ao salvar configurações:", error);
@@ -307,4 +312,54 @@ export async function signOutAction() {
   const supabase = createClient();
   await supabase.auth.signOut();
   redirect("/login");
+}
+
+export async function triggerManualCheck(): Promise<ActionResponse> {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Sessão expirada. Faça login novamente." };
+  }
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const cronSecret = process.env.CRON_SECRET || "2oe@r8*fh29(n1oir";
+
+  if (!supabaseUrl) {
+    return { error: "NEXT_PUBLIC_SUPABASE_URL não configurada." };
+  }
+
+  try {
+    const res = await fetch(`${supabaseUrl}/functions/v1/check-stock-prices`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${cronSecret}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ trigger: "manual" }),
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      return { error: data.error || "Erro ao executar verificação manual." };
+    }
+
+    revalidatePath("/");
+
+    if (data.emailsSent > 0) {
+      return {
+        success: true,
+        message: `Verificação forçada com sucesso! ${data.emailsSent} e-mail(s) de alerta enviado(s).`,
+      };
+    } else {
+      return {
+        success: true,
+        message: `Checagem realizada: ${data.quotesReceived || 0} ativo(s) verificado(s). Nenhum e-mail disparado (verifique se a chave Resend foi salva nas Preferências).`,
+      };
+    }
+  } catch (err: any) {
+    return { error: `Falha na requisição da Edge Function: ${err.message}` };
+  }
 }

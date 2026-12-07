@@ -43,7 +43,7 @@ Sistema minimalista de alta performance para monitoramento contínuo e alerta de
 │   ├── functions/
 │   │   └── check-stock-prices/
 │   │       └── index.ts            # Edge Function do Worker (Deno)
-│   └── schema.sql                  # Script SQL (Tabela, RLS, pg_cron e pg_net)
+│   └── migrations/                 # Migrações SQL (Tabelas, RLS, pg_cron e alterações)
 ├── .env.example
 ├── next.config.mjs
 ├── package.json
@@ -57,7 +57,7 @@ Sistema minimalista de alta performance para monitoramento contínuo e alerta de
 
 ### 1. Supabase (Banco de Dados & Auth)
 1. Crie um projeto gratuito em [supabase.com](https://supabase.com).
-2. Vá em **SQL Editor** e execute o script contido em `supabase/schema.sql`.
+2. Execute as migrações contidas em `supabase/migrations/` (via `supabase db push` ou em ordem no **SQL Editor**).
 3. Em **Project Settings -> API**, copie:
    - `Project URL`
    - `anon public key`

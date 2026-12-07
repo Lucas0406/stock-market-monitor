@@ -7,9 +7,14 @@ import { SignOutModal } from "@/components/sign-out-modal";
 interface HeaderProps {
   userResendApiKey?: string | null;
   userSchedulePreset?: string | null;
+  userNotificationsEnabled?: boolean | null;
 }
 
-export function Header({ userResendApiKey, userSchedulePreset }: HeaderProps) {
+export function Header({
+  userResendApiKey,
+  userSchedulePreset,
+  userNotificationsEnabled,
+}: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border-light dark:border-border-dark bg-white/80 dark:bg-background-dark/80 backdrop-blur-md">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
@@ -35,6 +40,7 @@ export function Header({ userResendApiKey, userSchedulePreset }: HeaderProps) {
           <SettingsModal
             initialApiKey={userResendApiKey}
             initialSchedulePreset={userSchedulePreset}
+            initialNotificationsEnabled={userNotificationsEnabled}
           />
 
           {/* Alternador de Tema */}
